@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 Love Letter — ส่งความรักด้วยใจ</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Sarabun:wght@300;400;500&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --env-color: #f5c2c7;
+    --env-dark: #e8a0a8;
+    --env-shadow: rgba(200,100,120,0.3);
+    --accent: #c0616e;
+    --bg: #fdf0f2;
+    --text: #3d1f25;
+    --paper: #fffaf8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Floating hearts background */
+  .hearts-bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .heart-float {
+    position: absolute;
+    font-size: 1.2rem;
+    opacity: 0.12;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.12; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 2.5rem 1rem 1rem;
+    position: relative; z-index: 1;
+  }
+  .header h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 3rem;
+    color: var(--accent);
+    text-shadow: 0 2px 12px rgba(192,97,110,0.3);
+    animation: titlePulse 3s ease-in-out infinite;
+  }
+  @keyframes titlePulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  .header p {
+    color: #9e5060;
+    font-size: 1rem;
+    margin-top: 0.4rem;
+    font-weight: 300;
+  }
+
+  /* Main layout */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1rem 1.5rem 4rem;
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  @media(max-width: 680px) {
+    .container { grid-template-columns: 1fr; }
+    .header h1 { font-size: 2.2rem; }
+  }
+
+  /* Panel card */
+  .panel {
+    background: rgba(255,255,255,0.85);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 24px rgba(200,100,120,0.12);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(245,194,199,0.5);
+  }
+
+  .panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Color picker */
+  .color-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+  .color-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+  .color-btn:hover { transform: scale(1.15); }
+  .color-btn.active {
+    border-color: #333;
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.2);
+    transform: scale(1.18);
+  }
+  .color-btn::after {
+    content: '✓';
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    color: rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .color-btn.active::after { opacity: 1; }
+
+  /* Sticker picker */
+  .sticker-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .sticker-btn {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.7);
+    border: 2px solid rgba(245,194,199,0.6);
+    border-radius: 12px;
+    font-size: 1.4rem;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.2s, border-color 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sticker-btn:hover { transform: scale(1.2) rotate(-5deg); background: #fff5f6; }
+  .sticker-btn.active {
+    border-color: var(--accent);
+    background: #ffe8eb;
+    transform: scale(1.15);
+  }
+
+  /* Text inputs */
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: #8a4a55;
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+  }
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1.5px solid #f0c0c8;
+    border-radius: 12px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: rgba(255,250,252,0.9);
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-group input:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(192,97,110,0.12);
+  }
+  .form-group textarea { min-height: 120px; }
+
+  /* Image upload */
+  .upload-area {
+    border: 2px dashed #f0b0bc;
+    border-radius: 14px;
+    padding: 1.2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    background: rgba(255,240,245,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-area:hover { background: rgba(255,228,235,0.6); border-color: var(--accent); }
+  .upload-area input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+  .upload-area .upload-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+  .upload-area p { font-size: 0.85rem; color: #a06070; }
+  .preview-img {
+    max-width: 100%; max-height: 140px;
+    border-radius: 10px;
+    object-fit: cover;
+    margin-top: 0.6rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+
+  /* Send button */
+  .btn-send {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, #e8758a 0%, #c0616e 60%, #a04060 100%);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.05rem;
+    font-family: 'Dancing Script', cursive;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    margin-top: 0.8rem;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 16px rgba(192,97,110,0.35);
+  }
+  .btn-send:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(192,97,110,0.45);
+  }
+  .btn-send:active { transform: translateY(0); }
+
+  /* Share link panel */
+  .share-panel {
+    grid-column: span 2;
+    background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(255,240,245,0.95));
+    border-radius: 20px;
+    padding: 1.4rem 1.6rem;
+    box-shadow: 0 4px 24px rgba(200,100,120,0.14);
+    border: 1.5px solid rgba(245,194,199,0.7);
+    display: none;
+    animation: slideDown 0.4s cubic-bezier(0.22,1,0.36,1);
+  }
+  @media(max-width:680px){ .share-panel{ grid-column: span 1; } }
+  @keyframes slideDown {
+    from { opacity:0; transform: translateY(-12px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+  .share-panel.visible { display: block; }
+  .share-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--accent);
+    font-size: 1.05rem;
+    margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .share-row {
+    display: flex; gap: 0.6rem; align-items: stretch;
+  }
+  .share-input {
+    flex: 1;
+    padding: 0.65rem 1rem;
+    border: 1.5px solid #f0c0c8;
+    border-radius: 12px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.82rem;
+    color: #7a3a48;
+    background: rgba(255,250,252,0.9);
+    outline: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: text;
+  }
+  .btn-copy {
+    padding: 0.65rem 1.2rem;
+    background: linear-gradient(135deg, #f5a0b0, #c0616e);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.3s;
+    box-shadow: 0 2px 10px rgba(192,97,110,0.3);
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .btn-copy:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(192,97,110,0.4); }
+  .btn-copy.copied {
+    background: linear-gradient(135deg, #80c080, #408040);
+  }
+  .share-note {
+    font-size: 0.78rem;
+    color: #b07080;
+    margin-top: 0.55rem;
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+
+  /* Receiver mode banner */
+  .receiver-banner {
+    display: none;
+    text-align: center;
+    padding: 1.2rem;
+    background: linear-gradient(135deg, rgba(245,194,199,0.4), rgba(216,180,226,0.35));
+    border-radius: 16px;
+    border: 1.5px dashed rgba(192,97,110,0.4);
+    margin: 0 1.5rem 0.5rem;
+    position: relative; z-index:1;
+    animation: fadeIn 0.8s ease;
+  }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  .receiver-banner.visible { display: block; }
+  .receiver-banner p {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.4rem;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+  .receiver-banner small {
+    font-size: 0.82rem;
+    color: #9e5060;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  /* ====== ENVELOPE PREVIEW ====== */
+  .envelope-wrapper {
+    grid-column: span 2;
+    display: flex;
+    justify-content: center;
+    padding: 1rem 0 0;
+  }
+  @media(max-width: 680px) { .envelope-wrapper { grid-column: span 1; } }
+
+  .envelope-scene {
+    position: relative;
+    width: 420px;
+    max-width: 100%;
+    perspective: 1000px;
+  }
+
+  /* Envelope body */
+  .envelope {
+    position: relative;
+    width: 100%;
+    padding-bottom: 66%;
+    border-radius: 8px 8px 16px 16px;
+    box-shadow: 0 8px 32px var(--env-shadow);
+    transition: background 0.5s;
+    background: var(--env-color);
+    cursor: pointer;
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+
+  /* Bottom triangles */
+  .env-bottom-left, .env-bottom-right {
+    position: absolute;
+    bottom: 0;
+    width: 50%; height: 60%;
+    transition: background 0.5s;
+  }
+  .env-bottom-left {
+    left: 0;
+    background: var(--env-dark);
+    clip-path: polygon(0 100%, 100% 0, 0 0);
+  }
+  .env-bottom-right {
+    right: 0;
+    background: var(--env-dark);
+    clip-path: polygon(100% 100%, 0 0, 100% 0);
+  }
+
+  /* Middle diamond */
+  .env-middle {
+    position: absolute;
+    bottom: 0;
+    left: 50%; transform: translateX(-50%);
+    width: 100%; height: 60%;
+    background: var(--env-color);
+    clip-path: polygon(50% 100%, 0 0, 100% 0);
+    transition: background 0.5s;
+    z-index: 1;
+  }
+
+  /* Sticker on envelope */
+  .env-sticker {
+    position: absolute;
+    bottom: 28%;
+    right: 10%;
+    font-size: 2rem;
+    z-index: 5;
+    animation: stickerBounce 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes stickerBounce {
+    0%,100% { transform: scale(1) rotate(-5deg); }
+    50% { transform: scale(1.12) rotate(5deg); }
+  }
+
+  /* Flap (top triangle) */
+  .env-flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 0;
+    border-left: 210px solid transparent;
+    border-right: 210px solid transparent;
+    border-top: 140px solid var(--env-dark);
+    transform-origin: top center;
+    transition: transform 0.6s cubic-bezier(0.4,0,0.2,1), border-top-color 0.5s;
+    z-index: 10;
+  }
+  .envelope.open .env-flap {
+    transform: rotateX(-180deg);
+  }
+
+  /* Letter inside */
+  .letter-paper {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 78%;
+    background: var(--paper);
+    border-radius: 6px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    padding: 1rem;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: var(--text);
+    line-height: 1.7;
+    z-index: 2;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.7s ease, padding 0.4s ease, opacity 0.5s;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .envelope.open .letter-paper {
+    max-height: 300px;
+    padding: 1.2rem;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .letter-paper .letter-to {
+    font-size: 0.85rem;
+    color: #c0616e;
+    margin-bottom: 0.4rem;
+    font-family: 'Sarabun', sans-serif;
+    font-weight: 500;
+  }
+  .letter-paper .letter-body {
+    font-size: 0.95rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .letter-paper .letter-from {
+    text-align: right;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #c0616e;
+    font-family: 'Sarabun', sans-serif;
+  }
+  .letter-photo {
+    width: 100%; border-radius: 8px;
+    margin: 0.5rem 0;
+    max-height: 120px;
+    object-fit: cover;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+
+  /* Hint text */
+  .hint-click {
+    text-align: center;
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    color: #b07080;
+    animation: blink 2.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* Confetti overlay */
+  .confetti-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 999;
+    display: none;
+  }
+  .confetti-particle {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    animation: confettiFall 1.5s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Seal animation */
+  .env-seal {
+    position: absolute;
+    bottom: 30%; left: 50%; transform: translateX(-50%);
+    font-size: 1.8rem;
+    z-index: 6;
+    animation: sealPulse 2.5s ease-in-out infinite;
+    pointer-events: none;
+    display: none;
+  }
+  .envelope.sealed .env-seal { display: block; }
+  @keyframes sealPulse {
+    0%,100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.15); }
+  }
+
+  /* Resize envelope flap borders on window resize */
+  @media(max-width: 480px) {
+    .env-flap {
+      border-left-width: 160px;
+      border-right-width: 160px;
+      border-top-width: 110px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- Header -->
+<div class="header">
+  <h1>💌 ส่งรักด้วยใจ</h1>
+  <p>เขียนจดหมายรักดิจิทัล ส่งความรู้สึกถึงคนพิเศษ</p>
+</div>
+
+<!-- Receiver banner (shown when opening a shared link) -->
+<div class="receiver-banner" id="receiverBanner">
+  <p>💌 มีจดหมายรักถึงคุณ!</p>
+  <small>คลิกที่ซองเพื่อเปิดอ่านข้อความ ✨</small>
+</div>
+
+<div class="container">
+
+  <!-- Left Panel: Form -->
+  <div class="panel">
+    <div class="panel-title">✉️ เขียนจดหมาย</div>
+
+    <div class="form-group">
+      <label>ถึง 💕</label>
+      <input type="text" id="toField" placeholder="ชื่อผู้รับ..." oninput="updatePreview()">
+    </div>
+    <div class="form-group">
+      <label>ข้อความ 📝</label>
+      <textarea id="msgField" placeholder="เขียนสิ่งที่อยากบอก..." oninput="updatePreview()"></textarea>
+    </div>
+    <div class="form-group">
+      <label>จาก 🌸</label>
+      <input type="text" id="fromField" placeholder="ชื่อผู้ส่ง..." oninput="updatePreview()">
+    </div>
+
+    <!-- Image upload -->
+    <div class="form-group">
+      <label>แนบรูปภาพ 📷 (ไม่บังคับ)</label>
+      <div class="upload-area" id="uploadArea">
+        <input type="file" accept="image/*" id="imgInput" onchange="handleImage(event)">
+        <div class="upload-icon">🖼️</div>
+        <p>คลิกเพื่อเลือกรูป</p>
+        <img id="previewThumb" class="preview-img" style="display:none">
+      </div>
+    </div>
+
+    <button class="btn-send" onclick="sendLetter()">💌 ส่งจดหมายรัก</button>
+  </div>
+
+  <!-- Right Panel: Customize -->
+  <div class="panel">
+    <div class="panel-title">🎨 ตกแต่งซองจดหมาย</div>
+
+    <div class="form-group">
+      <label>สีซองจดหมาย</label>
+      <div class="color-grid" id="colorGrid"></div>
+    </div>
+
+    <div class="form-group">
+      <label>สติ๊กเกอร์ที่ชอบ</label>
+      <div class="sticker-grid" id="stickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- Envelope Preview -->
+  <div class="envelope-wrapper">
+    <div class="envelope-scene">
+      <div class="envelope sealed" id="envelope" onclick="toggleEnvelope()">
+        <div class="env-bottom-left"></div>
+        <div class="env-bottom-right"></div>
+        <div class="env-middle"></div>
+        <div class="env-flap"></div>
+        <div class="env-sticker" id="envSticker">💝</div>
+        <div class="env-seal" id="envSeal">💋</div>
+
+        <div class="letter-paper" id="letterPaper">
+          <div class="letter-to" id="letterTo">ถึง ...</div>
+          <img id="letterPhoto" class="letter-photo" style="display:none" src="">
+          <div class="letter-body" id="letterBody">✍️ เขียนข้อความของคุณ...</div>
+          <div class="letter-from" id="letterFrom">จาก 🌸</div>
+        </div>
+      </div>
+      <p class="hint-click">🖱️ คลิกซองเพื่อเปิด / ปิด</p>
+    </div>
+  </div>
+
+  <!-- Share Link Panel -->
+  <div class="share-panel" id="sharePanel">
+    <div class="share-title">🔗 แชร์จดหมายรักนี้</div>
+    <div class="share-row">
+      <input class="share-input" id="shareInput" readonly placeholder="กำลังสร้างลิ้งก์...">
+      <button class="btn-copy" id="copyBtn" onclick="copyLink()">
+        <span id="copyIcon">📋</span> <span id="copyText">คัดลอก</span>
+      </button>
+    </div>
+    <div class="share-note">💡 ส่งลิ้งก์นี้ให้คนที่คุณรัก เขาจะได้รับซองจดหมายพร้อมเปิดอ่านทันที</div>
+  </div>
+
+</div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ========== DATA ==========
+const COLORS = [
+  { name:'ชมพูหวาน',  main:'#f5c2c7', dark:'#e8a0a8', shadow:'rgba(200,100,120,0.3)' },
+  { name:'แดงโรแมนติก', main:'#f07080', dark:'#d04060', shadow:'rgba(180,60,70,0.3)' },
+  { name:'ม่วงลาเวนเดอร์', main:'#d8b4e2', dark:'#b890cc', shadow:'rgba(140,100,170,0.3)' },
+  { name:'ฟ้าใส',   main:'#a8d8ea', dark:'#7fb8d0', shadow:'rgba(80,140,180,0.3)' },
+  { name:'ส้มพีช',  main:'#ffccb3', dark:'#f0a880', shadow:'rgba(200,130,80,0.3)' },
+  { name:'เหลืองนวล', main:'#fff0a0', dark:'#e8d060', shadow:'rgba(180,160,40,0.3)' },
+  { name:'เขียวมิ้นท์', main:'#b8f0d8', dark:'#80d0b0', shadow:'rgba(60,160,120,0.3)' },
+  { name:'แดงเข้ม',  main:'#e07090', dark:'#b04060', shadow:'rgba(160,50,70,0.3)' },
+];
+const STICKERS = ['💝','💖','🌹','🌸','✨','🦋','🎀','💫','🍓','🌷','💌','🐰','🌺','💎','🫶','🎁'];
+
+let selectedColor = 0;
+let selectedSticker = 0;
+let uploadedImageSrc = null;
+let isReceiverMode = false;
+
+// ========== INIT ==========
+function init() {
+  buildColorButtons();
+  buildStickerButtons();
+  buildFloatingHearts();
+  applyColor(0);
+  checkURLForLetter(); // Check if opened from a shared link
+}
+
+function buildColorButtons() {
+  const cg = document.getElementById('colorGrid');
+  COLORS.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'color-btn' + (i === 0 ? ' active' : '');
+    btn.style.background = `linear-gradient(135deg, ${c.main}, ${c.dark})`;
+    btn.title = c.name;
+    btn.onclick = () => selectColor(i);
+    cg.appendChild(btn);
+  });
+}
+
+function buildStickerButtons() {
+  const sg = document.getElementById('stickerGrid');
+  STICKERS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'sticker-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = s;
+    btn.onclick = () => selectSticker(i);
+    sg.appendChild(btn);
+  });
+}
+
+function buildFloatingHearts() {
+  const bg = document.getElementById('heartsBg');
+  const hearts = ['💗','💓','💕','❤️','🌸','✨','💖'];
+  for(let i = 0; i < 18; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart-float';
+    h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    h.style.animationDuration = (8 + Math.random() * 12) + 's';
+    h.style.animationDelay = (Math.random() * 10) + 's';
+    bg.appendChild(h);
+  }
+}
+
+// ========== URL SHARE ==========
+function encodeLetterToURL() {
+  const data = {
+    to:   document.getElementById('toField').value.trim(),
+    msg:  document.getElementById('msgField').value.trim(),
+    from: document.getElementById('fromField').value.trim(),
+    color: selectedColor,
+    sticker: selectedSticker,
+    img: uploadedImageSrc || ''
+  };
+  const json = JSON.stringify(data);
+  const b64 = btoa(unescape(encodeURIComponent(json)));
+  return window.location.href.split('#')[0] + '#letter=' + b64;
+}
+
+function checkURLForLetter() {
+  const hash = window.location.hash;
+  if (!hash.startsWith('#letter=')) return;
+  try {
+    const b64 = hash.slice('#letter='.length);
+    const json = decodeURIComponent(escape(atob(b64)));
+    const data = JSON.parse(json);
+
+    // Fill fields
+    document.getElementById('toField').value   = data.to   || '';
+    document.getElementById('msgField').value  = data.msg  || '';
+    document.getElementById('fromField').value = data.from || '';
+
+    // Apply color & sticker
+    selectColor(data.color || 0);
+    selectSticker(data.sticker || 0);
+
+    // Apply image
+    if (data.img) {
+      uploadedImageSrc = data.img;
+      const thumb = document.getElementById('previewThumb');
+      thumb.src = data.img;
+      thumb.style.display = 'block';
+      document.querySelector('#uploadArea p').textContent = '📷 รูปภาพจากผู้ส่ง';
+    }
+
+    updatePreview();
+    isReceiverMode = true;
+
+    // Show receiver banner and hide editor panels
+    document.getElementById('receiverBanner').classList.add('visible');
+    document.querySelectorAll('.container > .panel').forEach(p => p.style.display = 'none');
+
+    // Auto-open envelope after a short delay for drama ✨
+    setTimeout(() => {
+      const env = document.getElementById('envelope');
+      env.classList.remove('sealed');
+      env.classList.add('open');
+      launchConfetti();
+    }, 1200);
+
+  } catch(e) {
+    console.warn('Invalid letter URL', e);
+  }
+}
+
+// ========== COLOR ==========
+function selectColor(i) {
+  selectedColor = i;
+  document.querySelectorAll('.color-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+  applyColor(i);
+}
+
+function applyColor(i) {
+  const c = COLORS[i];
+  document.documentElement.style.setProperty('--env-color', c.main);
+  document.documentElement.style.setProperty('--env-dark', c.dark);
+  document.documentElement.style.setProperty('--env-shadow', c.shadow);
+  document.body.style.background = c.main + '22';
+}
+
+// ========== STICKER ==========
+function selectSticker(i) {
+  selectedSticker = i;
+  document.querySelectorAll('.sticker-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+  document.getElementById('envSticker').textContent = STICKERS[i];
+}
+
+// ========== IMAGE ==========
+function handleImage(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    // Resize image to keep URL manageable (~200px wide)
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxW = 400;
+      const ratio = Math.min(maxW / img.width, maxW / img.height, 1);
+      canvas.width  = img.width  * ratio;
+      canvas.height = img.height * ratio;
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      uploadedImageSrc = canvas.toDataURL('image/jpeg', 0.7);
+      const thumb = document.getElementById('previewThumb');
+      thumb.src = uploadedImageSrc;
+      thumb.style.display = 'block';
+      document.querySelector('#uploadArea p').textContent = '📷 เปลี่ยนรูป';
+      updatePreview();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ========== PREVIEW ==========
+function updatePreview() {
+  const to   = document.getElementById('toField').value.trim()  || '...';
+  const msg  = document.getElementById('msgField').value.trim() || '✍️ เขียนข้อความของคุณ...';
+  const from = document.getElementById('fromField').value.trim() || '🌸';
+
+  document.getElementById('letterTo').textContent   = 'ถึง ' + to + ' 💕';
+  document.getElementById('letterBody').textContent = msg;
+  document.getElementById('letterFrom').textContent = 'จาก ' + from + ' 🌸';
+
+  const photo = document.getElementById('letterPhoto');
+  if(uploadedImageSrc) { photo.src = uploadedImageSrc; photo.style.display = 'block'; }
+  else                  { photo.style.display = 'none'; }
+}
+
+// ========== TOGGLE ENVELOPE ==========
+function toggleEnvelope() {
+  const env = document.getElementById('envelope');
+  const isOpen = env.classList.contains('open');
+  if(isOpen) {
+    env.classList.remove('open');
+    setTimeout(() => env.classList.add('sealed'), 400);
+  } else {
+    env.classList.remove('sealed');
+    env.classList.add('open');
+  }
+}
+
+// ========== SEND & GENERATE SHARE LINK ==========
+async function sendLetter() {
+  const to  = document.getElementById('toField').value.trim();
+  const msg = document.getElementById('msgField').value.trim();
+  if(!to || !msg) {
+    alert('💌 กรุณากรอกชื่อผู้รับและข้อความก่อนนะคะ');
+    return;
+  }
+
+  updatePreview();
+
+  // Open envelope
+  const env = document.getElementById('envelope');
+  env.classList.remove('sealed');
+  env.classList.add('open');
+
+  launchConfetti();
+
+  // Show panel with loading state
+  const sharePanel  = document.getElementById('sharePanel');
+  const shareInput  = document.getElementById('shareInput');
+  const copyBtn     = document.getElementById('copyBtn');
+  const shareNote   = document.querySelector('.share-note');
+
+  shareInput.value = '⏳ กำลังสร้างลิ้งก์...';
+  shareInput.style.color = '#b07080';
+  copyBtn.disabled = true;
+  copyBtn.style.opacity = '0.5';
+  sharePanel.classList.add('visible');
+
+  setTimeout(() => sharePanel.scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+
+  // Build long URL
+  const longURL = encodeLetterToURL();
+
+  // Try is.gd (supports CORS from browser, free, no login)
+  let shortURL = null;
+  try {
+    const res = await fetch(
+      'https://is.gd/create.php?format=simple&url=' + encodeURIComponent(longURL),
+      { signal: AbortSignal.timeout(8000) }
+    );
+    if (res.ok) {
+      const text = await res.text();
+      if (text.startsWith('https://is.gd/')) shortURL = text.trim();
+    }
+  } catch(e) { /* network/timeout — fall through */ }
+
+  if (shortURL) {
+    shareInput.value = shortURL;
+    shareInput.style.color = '#7a3a48';
+    shareNote.textContent = '💡 ลิ้งก์สั้นพร้อมแล้ว! ส่งให้คนที่รักได้เลย 💕';
+  } else {
+    // Fallback: show long URL with warning
+    shareInput.value = longURL;
+    shareInput.style.color = '#7a3a48';
+    shareNote.textContent = '⚠️ ย่อลิ้งก์ไม่สำเร็จ (ลิ้งก์อาจยาวหน่อย) — ยังส่งได้ปกติค่ะ';
+  }
+
+  copyBtn.disabled = false;
+  copyBtn.style.opacity = '1';
+}
+
+// ========== COPY LINK ==========
+function copyLink() {
+  const input = document.getElementById('shareInput');
+  const url = input.value;
+  if(!url || url.startsWith('⏳')) return;
+
+  navigator.clipboard.writeText(url).then(() => {
+    const btn = document.getElementById('copyBtn');
+    document.getElementById('copyIcon').textContent = '✅';
+    document.getElementById('copyText').textContent = 'คัดลอกแล้ว!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      document.getElementById('copyIcon').textContent = '📋';
+      document.getElementById('copyText').textContent = 'คัดลอก';
+      btn.classList.remove('copied');
+    }, 2500);
+  }).catch(() => {
+    input.select();
+    document.execCommand('copy');
+    document.getElementById('copyText').textContent = 'คัดลอกแล้ว!';
+    setTimeout(() => { document.getElementById('copyText').textContent = 'คัดลอก'; }, 2000);
+  });
+}
+
+// ========== CONFETTI ==========
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  container.style.display = 'block';
+  container.innerHTML = '';
+  const colors = ['#f07080','#f5c2c7','#d8b4e2','#a8d8ea','#ffccb3','#fff0a0','#ff8fa0'];
+  const emojis = ['💗','💖','✨','🌸','💕'];
+
+  for(let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-particle';
+    if(Math.random() > 0.6) {
+      p.style.cssText = 'background:transparent;font-size:'+(1+Math.random())+'rem;width:auto;height:auto;';
+      p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    } else {
+      p.style.background = colors[Math.floor(Math.random()*colors.length)];
+      p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    }
+    p.style.left = (5 + Math.random() * 90) + '%';
+    p.style.top = '-20px';
+    p.style.animationDuration = (1 + Math.random() * 1.5) + 's';
+    p.style.animationDelay = (Math.random() * 0.8) + 's';
+    container.appendChild(p);
+  }
+  setTimeout(() => { container.style.display = 'none'; }, 3000);
+}
+
+init();
+</script>
+</body>
+</html>
